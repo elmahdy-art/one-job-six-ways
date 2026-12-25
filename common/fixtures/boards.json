@@ -1,0 +1,76 @@
+{
+ "_note": "FICTIONAL employers and postings. Each row is built to exercise one step or gate of the sweep.",
+ "boards_live": ["fixture:greenhouse(7)", "fixture:lever(3)", "fixture:ashby(2)", "fixture:workable(1)"],
+ "boards_dead": ["fixture:greenhouse:oldslug (404)"],
+ "rows": [
+  {"id": "gh:harborpolicy:5112", "source": "greenhouse", "board": "harborpolicy", "employer": "Harbor Policy Institute",
+   "title": "Publications Designer", "location": "Washington, DC (hybrid)", "posted": "2026-10-01",
+   "url": "https://jobs.example.org/harborpolicy/5112", "pay": "", "employment_type": "Full-time", "applicants": 41, "card_only": false,
+   "text": "Harbor Policy Institute publishes about forty research reports, briefs and books a year on housing and labor policy. The Publications Designer lays out those reports in InDesign, builds and maintains our report and brief templates, designs charts and infographics with our data team, prepares files for print vendors and for accessible PDF, and designs report covers and social cards for each release.\nYou will work in our DC office two days a week.\nQualifications: Five or more years designing long documents. Expert in InDesign and Illustrator. One or two trips a year to partner offices.\nSalary range: $82,000 to $96,000 a year. Full-time, salaried, with benefits."},
+
+  {"id": "ab:ledgerline:9f2c", "source": "ashby", "board": "ledgerline", "employer": "Ledgerline Health",
+   "title": "Senior Brand Designer", "location": "New York, NY", "posted": "2026-09-30",
+   "url": "https://jobs.example.org/ledgerline/9f2c", "pay": "$140K to $160K", "employment_type": "FullTime", "applicants": 212, "card_only": false,
+   "text": "Ledgerline Health makes billing software for community clinics. As Senior Brand Designer you lead the visual expression of the brand across executive presentations, sales decks, one-pagers, annual reports, trade-show print and web pages. You own the brand guidelines and the presentation template system, and you brief and review freelance illustrators.\nRequirements: 8+ years of experience in brand design, art direction and visual design across print, digital and presentations.\nBenefits: This role is fully remote within the United States. The base salary for this role typically ranges between $140,000 and $160,000, plus equity."},
+
+  {"id": "lv:crestview:a1", "source": "lever", "board": "crestview", "employer": "Crestview Federal Solutions",
+   "title": "Graphic Designer", "location": "Arlington, VA", "posted": "2026-09-29",
+   "url": "https://jobs.example.org/crestview/a1", "pay": "", "employment_type": "Full-time", "applicants": null, "card_only": false,
+   "text": "Crestview supports a Department of Defense communications office. Design briefing slides, posters and reports. Active Secret clearance required."},
+
+  {"id": "gh:atlasmutual:77", "source": "greenhouse", "board": "atlasmutual", "employer": "Atlas Mutual",
+   "title": "Graphic Designer", "location": "Richmond, VA (on site)", "posted": "2026-09-30",
+   "url": "https://jobs.example.org/atlasmutual/77", "pay": "", "employment_type": "Full-time", "applicants": null, "card_only": false,
+   "text": "Atlas Mutual is hiring an in-house Graphic Designer for its Richmond headquarters, five days a week on site. Design brochures, mailers and agent materials. Salary $78,000 to $88,000."},
+
+  {"id": "wk:brightfield:B88", "source": "workable", "board": "brightfield", "employer": "Brightfield University",
+   "title": "Visual Communications Specialist", "location": "Washington, DC", "posted": "2026-10-02",
+   "url": "https://jobs.example.org/brightfield/B88", "pay": "", "employment_type": "Full-time", "applicants": 17, "card_only": false,
+   "text": "Brightfield University's Office of Communications seeks a Visual Communications Specialist. Core responsibilities: serve as the lead photographer for campus events, commencement and athletics; shoot faculty and student portraits with off-camera lighting; edit short-form video for social media; manage the university photo archive. Occasional simple graphics for event flyers.\nMinimum qualifications: three years in visual communications, such as graphic design, photography or video.\nSalary: $78,000 to $84,000. Full time."},
+
+  {"id": "ab:orbitapps:p1", "source": "ashby", "board": "orbitapps", "employer": "Orbit Apps",
+   "title": "Product Designer (UX/UI)", "location": "Remote (US)", "posted": "2026-10-01",
+   "url": "https://jobs.example.org/orbitapps/p1", "pay": "$150K to $175K", "employment_type": "FullTime", "applicants": null, "card_only": false,
+   "text": "Design flows, wireframes and prototypes for our mobile banking app. Run usability tests."},
+
+  {"id": "gh:meridian:3301", "source": "greenhouse", "board": "meridian", "employer": "Meridian Analytics Group",
+   "title": "Senior Graphic Designer", "location": "Remote (US)", "posted": "2026-09-29",
+   "url": "https://jobs.example.org/meridian/3301", "pay": "", "employment_type": "Full-time", "applicants": 64, "card_only": false,
+   "text": "Meridian Analytics Group turns market research into reports and client presentations. The Senior Graphic Designer lays out our research reports, designs data-heavy slides and builds infographic templates.\nRequired: 6+ years of experience, and travel to client sites two weeks of every month.\nThis is a remote role open to candidates in the United States. Pay: $85,000 to $105,000 per year, full time."},
+
+  {"id": "gh:civicledger:4410", "source": "greenhouse", "board": "civicledger", "employer": "Civic Ledger Foundation",
+   "title": "Graphic Designer", "location": "Washington, DC (in office four days)", "posted": "2026-09-22",
+   "url": "https://jobs.example.org/civicledger/4410", "pay": "", "employment_type": "Full-time", "applicants": 70, "card_only": false,
+   "text": "Design our reports and books, data visualizations and event materials. Salary $60,000 to $70,000."},
+
+  {"id": "lv:northgate:c7", "source": "lever", "board": "northgate", "employer": "Northgate Creative Staffing",
+   "title": "Production Artist (6-month contract)", "location": "Remote, United States", "posted": "2026-10-01",
+   "url": "https://jobs.example.org/northgate/c7", "pay": "$45 per hour", "employment_type": "Contract", "applicants": null, "card_only": false,
+   "text": "Our client, a national nonprofit, needs a Production Artist for six months to adapt its annual report and donor materials into print and digital sizes, prepare press-ready files and keep the template library in order. InDesign and Acrobat required. Remote within the United States, 40 hours a week. Pay: $45 per hour, W-2 or 1099."},
+
+  {"id": "gh:harborpolicy:5001", "source": "greenhouse", "board": "harborpolicy", "employer": "Harbor Policy Institute",
+   "title": "Communications Designer", "location": "Washington, DC (hybrid)", "posted": "2026-09-18",
+   "url": "https://jobs.example.org/harborpolicy/5001", "pay": "", "employment_type": "Full-time", "applicants": null, "card_only": false,
+   "text": "Seen in the last sweep. Design newsletters, event materials and social graphics."},
+
+  {"id": "gh:sagebrush:210", "source": "greenhouse", "board": "sagebrush", "employer": "Sagebrush Council",
+   "title": "Senior Designer (part time)", "location": "Washington, DC", "posted": "2026-09-12",
+   "url": "https://jobs.example.org/sagebrush/210", "pay": "$38 to $44 an hour", "employment_type": "Part-time", "applicants": null, "card_only": false,
+   "text": "Twenty hours a week designing policy briefs and conference materials."},
+
+  {"id": "gh:harborpolicy:5120", "source": "greenhouse", "board": "harborpolicy", "employer": "Harbor Policy Institute",
+   "title": "Account Executive, Events", "location": "Washington, DC", "posted": "2026-10-01",
+   "url": "https://jobs.example.org/harborpolicy/5120", "pay": "", "employment_type": "Full-time", "applicants": null, "card_only": false,
+   "text": "Sell event sponsorships."},
+
+  {"id": "gh:summitcivic:880", "source": "greenhouse", "board": "summitcivic", "employer": "Summit Civic Media",
+   "title": "Senior Graphic Designer", "location": "Remote (US)", "posted": "2026-10-01",
+   "url": "https://jobs.example.org/summitcivic/880", "pay": "", "employment_type": "Full-time", "applicants": 22, "card_only": false,
+   "text": "Design reports, fact sheets and campaign graphics for public health agencies. Because of contract requirements, candidates must be able to pass a Public Trust background investigation. Salary $90,000 to $110,000."},
+
+  {"id": "lv:tidewater:t9", "source": "lever", "board": "tidewater", "employer": "Tidewater Analytics",
+   "title": "Graphic Designer", "location": "Arlington, VA (hybrid)", "posted": "2026-10-02",
+   "url": "https://jobs.example.org/tidewater/t9", "pay": "", "employment_type": "Full-time", "applicants": 9, "card_only": false,
+   "text": "Tidewater Analytics is a consulting firm. This Graphic Designer supports our U.S. Department of Labor client's communications team: fact sheets, reports, infographics and presentation decks, all built to Section 508 accessibility standards. Hybrid, two days a week at the client site in Washington, DC.\nRequirements: 4+ years of graphic design; InDesign, Illustrator, PowerPoint; accessible PDF experience.\nSalary: $85,000 to $95,000, full time."}
+ ]
+}

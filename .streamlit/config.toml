@@ -1,0 +1,17 @@
+# Streamlit reads this when you start the app from the project folder.
+[theme]
+base = "light"
+primaryColor = "#9E3B23"
+textColor = "#24272C"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F3F0"
+font = "sans serif"
+
+[server]
+address = "localhost"   # only this computer can open the page, not others on your network
+
+[client]
+toolbarMode = "minimal" # hides Streamlit's Deploy button
+
+[browser]
+gatherUsageStats = false

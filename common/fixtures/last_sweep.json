@@ -1,0 +1,16 @@
+{
+ "_note": "FICTIONAL state left by the previous sweep. Fixture runs always start from this file.",
+ "date": "2026-09-28",
+ "seen_ids": ["gh:harborpolicy:5001", "gh:civicledger:4410"],
+ "rechecks": [
+  "Civic Ledger Foundation, Graphic Designer (posted under the floor, Sam's call): is it still posted?",
+  "Sagebrush Council, Senior Designer, part time (bridge): check every feed before calling it gone",
+  "Northfield Bank, Senior Graphic Designer: any reply to the September 16 email application?",
+  "Pagewell Learning, Print & Layout Specialist (bridge): still listed on Indeed?"
+ ],
+ "pipeline": [
+  {"employer": "Northfield Bank", "role": "Senior Graphic Designer", "applied": "2026-09-16 (email)", "status": "waiting"},
+  {"employer": "Bluepeak Consulting", "role": "Graphic Designer", "applied": "2026-09-25", "status": "waiting"},
+  {"employer": "Lakeshore Institute", "role": "Senior Graphic Designer", "applied": "2026-09-27", "status": "sent, no receipt yet"}
+ ]
+}

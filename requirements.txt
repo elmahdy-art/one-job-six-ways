@@ -1,0 +1,15 @@
+# Python 3.13. CrewAI 1.15 does not support 3.14 yet.
+# 01 and 02
+langchain==1.4.3
+langchain-anthropic==1.2.0
+langgraph==1.2.12
+# 03
+crewai[anthropic]==1.15.23
+# 04 (autogen-ext imports tiktoken but does not declare it)
+autogen-agentchat==0.7.5
+autogen-ext[anthropic]==0.7.5
+tiktoken==0.14.0
+# 05
+streamlit==1.65.0
+# only needed for OpenAI or a local model
+langchain-openai==1.6.7

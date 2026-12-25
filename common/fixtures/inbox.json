@@ -1,0 +1,17 @@
+[
+ {"id": "mail-01", "date": "2026-09-29", "from": "Bluepeak Consulting <careers@bluepeak.example>",
+  "subject": "Your application for Graphic Designer",
+  "body": "Dear Sam, thank you for your interest in Bluepeak Consulting. After careful review, you were not selected for further consideration for the Graphic Designer position. We wish you the best in your search."},
+ {"id": "mail-02", "date": "2026-09-30", "from": "Northfield Bank <hr@northfieldbank.example>",
+  "subject": "Senior Graphic Designer: interview availability",
+  "body": "Hello Sam, thank you for emailing your application on September 16. We would like to invite you to a 30-minute video interview with our marketing director. Please reply with two times that work for you next week."},
+ {"id": "mail-03", "date": "2026-10-01", "from": "LinkedIn Job Alerts <jobalerts-noreply@linkedin.example>",
+  "subject": "3 new jobs for \"graphic designer\" in Washington DC-Baltimore Area",
+  "body": "Riverbend Press | Publication Designer | Arlington, VA (hybrid) | job id li:4470001001\nKestrel Federal Group | Graphic Designer | Chantilly, VA | job id li:4470001002\nLumen Studio | Brand Designer | New York, NY | job id li:4470001003"},
+ {"id": "mail-04", "date": "2026-10-01", "from": "Indeed <apply@indeed.example>",
+  "subject": "Indeed Application: Complete your application",
+  "body": "You started an application for Print & Layout Specialist. Finish it to send it to the employer."},
+ {"id": "mail-05", "date": "2026-10-02", "from": "Lakeshore Institute <no-reply@lakeshore.example>",
+  "subject": "Application received: Senior Graphic Designer",
+  "body": "Thank you for applying to the Senior Graphic Designer position at Lakeshore Institute. Our team will review your materials."}
+]

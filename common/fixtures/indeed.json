@@ -1,0 +1,12 @@
+[
+ {"id": "in:7f31", "employer": "Pagewell Learning", "title": "Print & Layout Specialist", "location": "Remote",
+  "posted": "2026-09-30", "url": "https://jobs.example.org/indeed/7f31", "pay": "$32 - $40 an hour", "employment_type": "Part-time",
+  "applicants": null,
+  "text": "Lay out leveled readers and teacher guides in InDesign for a children's literacy publisher. 25 to 30 hours a week. Remote, US."},
+ {"id": "in:8a02", "employer": "Quillmark Tutoring", "title": "Graphic Design Tutor", "location": "Remote",
+  "posted": "2026-10-01", "url": "https://jobs.example.org/indeed/8a02", "pay": "$20 an hour", "employment_type": "Part-time",
+  "applicants": null, "text": "Teach Adobe basics to high-school students in live online sessions. Evenings."},
+ {"id": "in:9c11", "employer": "Ledgerline Health", "title": "Senior Brand Designer", "location": "New York, NY",
+  "posted": "2026-09-30", "url": "https://jobs.example.org/indeed/9c11", "pay": "$140,000 - $160,000 a year", "employment_type": "Full-time",
+  "applicants": null, "text": "Lead brand design across presentations, reports and print. Fully remote."}
+]

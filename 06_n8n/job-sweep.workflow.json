@@ -1,0 +1,592 @@
+{
+  "id": "jobsweepn8n00001",
+  "name": "Fresh job sweep (n8n version)",
+  "active": false,
+  "settings": {"executionOrder": "v1"},
+  "pinData": {},
+  "tags": [],
+  "nodes": [
+    {
+      "id": "note-overview",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-60, -460],
+      "parameters": {
+        "width": 940,
+        "height": 340,
+        "content": "## Fresh job sweep, the n8n version\nThe same 13 steps as the LangChain, LangGraph, CrewAI and AutoGen versions, drawn as a workflow.\n\n**Nodes marked (no model)** call `step_server.py` on this computer. It runs the shared `common/` code, so the gates, the answer key and the two reports are the same in every version. **The AI nodes** are the model steps: the inbox read, the recheck agent with its two tools, one gate check per posting, and the sweep lead.\n\n**Run it:** open http://localhost:5678/form/job-sweep (or press Execute workflow). Step 5 shows the cost and waits for your answer before any model is called.\n\nReports land in `output/fixtures/n8n/` (or `output/live/n8n/`)."
+      }
+    },
+    {
+      "id": "note-models",
+      "name": "About the models",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1700, 860],
+      "parameters": {
+        "width": 760,
+        "height": 400,
+        "color": 4,
+        "content": "### Which model answers\n**Pick the model** sends every AI node to the model chosen on the start form.\n\n**Claude** starts on the *Mock Claude (free test)* credential: a fake API on this computer that answers from the README's answer key. It costs nothing and tests the wiring, not the judgement. Runs it answers are labelled as mock runs and saved in `output/mock/`. To run for real, open the Claude node and choose your own Anthropic credential.\n\n**Local Qwen** needs LM Studio running with the model loaded (see README).\n\n**Mock Claude (free tests)** answers the test webhook only, so the free test never spends money, whatever credential the Claude node has."
+      }
+    },
+    {
+      "id": "start-form",
+      "name": "Start a sweep",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [0, 160],
+      "webhookId": "6a1f3c52-8d4e-4b7a-9c21-3e5f7a9b0c11",
+      "parameters": {
+        "formTitle": "Fresh job sweep",
+        "formDescription": "Runs the 13 steps of the sweep. After the crawl, step 5 shows what the model steps will cost and asks before anything is spent.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Data",
+              "fieldType": "dropdown",
+              "fieldOptions": {"values": [{"option": "Fixtures (fictional employers)"}, {"option": "Live job boards"}]},
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Model",
+              "fieldType": "dropdown",
+              "fieldOptions": {"values": [{"option": "Claude"}, {"option": "Local Qwen (LM Studio, free)"}]},
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {"path": "job-sweep", "buttonLabel": "Start the sweep", "appendAttribution": false}
+      }
+    },
+    {
+      "id": "settings-form",
+      "name": "Sweep settings (form)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 160],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {"id": "sf-live", "name": "live", "type": "boolean", "value": "={{ $json.Data === 'Live job boards' }}"},
+            {"id": "sf-model", "name": "model", "type": "string", "value": "={{ $json.Model.startsWith('Local') ? 'qwen' : 'claude' }}"},
+            {"id": "sf-test", "name": "test", "type": "boolean", "value": false},
+            {"id": "sf-auto", "name": "auto_approve", "type": "boolean", "value": false}
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "start-webhook",
+      "name": "Test run (webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 440],
+      "webhookId": "b7d2e4f6-1a3c-4e5b-8d9f-2c4e6a8b0d22",
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "job-sweep-test",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "settings-test",
+      "name": "Sweep settings (test run)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 440],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {"id": "st-live", "name": "live", "type": "boolean", "value": "={{ $json.query.live === 'yes' }}"},
+            {"id": "st-model", "name": "model", "type": "string", "value": "={{ $json.query.model === 'qwen' ? 'qwen' : 'claude' }}"},
+            {"id": "st-test", "name": "test", "type": "boolean", "value": "={{ $json.query.test !== 'no' }}"},
+            {"id": "st-auto", "name": "auto_approve", "type": "boolean", "value": true}
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "collect",
+      "name": "1-4 Collect (no model)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/front",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ live: $json.live, model: $json.model, test: $json.test, auto_approve: $json.auto_approve }) }}",
+        "options": {"timeout": 600000}
+      }
+    },
+    {
+      "id": "skip-question",
+      "name": "Test run? Skip the question",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 300],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2},
+          "conditions": [
+            {"id": "sq-1", "leftValue": "={{ $json.auto_approve }}", "rightValue": "", "operator": {"type": "boolean", "operation": "true", "singleValue": true}}
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "auto-approved",
+      "name": "Auto-approved",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1120, 160],
+      "parameters": {
+        "assignments": {"assignments": [{"id": "aa-1", "name": "approved", "type": "boolean", "value": true}]},
+        "options": {}
+      }
+    },
+    {
+      "id": "cost-gate",
+      "name": "5 Cost gate",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [900, 440],
+      "webhookId": "c3e5a7b9-2d4f-4a6c-8e1b-3d5f7b9d1e33",
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Run the model steps?",
+              "fieldType": "dropdown",
+              "fieldOptions": {"values": [{"option": "Yes, run them"}, {"option": "No, write the no-model reports only"}]},
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "Step 5: the cost gate",
+          "formDescription": "=Steps 1 to 4 found: {{ $json.summary }}.\n\n{{ $json.estimate_text }}",
+          "buttonLabel": "Continue"
+        }
+      }
+    },
+    {
+      "id": "approval-form",
+      "name": "Approval from the form",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1120, 440],
+      "parameters": {
+        "assignments": {"assignments": [{"id": "af-1", "name": "approved", "type": "boolean", "value": "={{ $json['Run the model steps?'].startsWith('Yes') }}"}]},
+        "options": {}
+      }
+    },
+    {
+      "id": "approved",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1340, 300],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2},
+          "conditions": [
+            {"id": "ap-1", "leftValue": "={{ $json.approved }}", "rightValue": "", "operator": {"type": "boolean", "operation": "true", "singleValue": true}}
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "declined-report",
+      "name": "12-13 Write the no-model reports",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1600, -100],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/report",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ run_id: $('1-4 Collect (no model)').first().json.run_id, approved: false }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "inbox",
+      "name": "6 Read the inbox",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [1600, 140],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('1-4 Collect (no model)').first().json.inbox_prompt }}",
+        "messages": {
+          "messageValues": [
+            {"type": "SystemMessagePromptTemplate", "message": "={{ $('1-4 Collect (no model)').first().json.inbox_system }}"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "recheck",
+      "name": "7 Recheck agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [1600, 440],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('1-4 Collect (no model)').first().json.recheck_prompt }}",
+        "options": {
+          "systemMessage": "={{ $('1-4 Collect (no model)').first().json.recheck_system }}",
+          "maxIterations": 10
+        }
+      }
+    },
+    {
+      "id": "tool-posted",
+      "name": "is_still_posted",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [1560, 660],
+      "parameters": {
+        "toolDescription": "Search every job row this sweep saw (all boards, older rows included, both Indeed feeds and the alert postings) for an employer or job title. Returns the matching rows, or NOT FOUND.",
+        "url": "http://127.0.0.1:8765/tools/is_still_posted",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {"name": "query", "value": "={{ $fromAI('query', 'An employer name or a job title, for example Civic Ledger', 'string') }}"}
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "tool-inbox",
+      "name": "search_inbox",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [1740, 660],
+      "parameters": {
+        "toolDescription": "Search the mail received since the last sweep (sender, subject and body) for a word or name. Returns the matching mails with their dates and subjects, or NO MAIL.",
+        "url": "http://127.0.0.1:8765/tools/search_inbox",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {"name": "query", "value": "={{ $fromAI('query', 'A word or a name to look for, for example Northfield', 'string') }}"}
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "pick-model",
+      "name": "Pick the model",
+      "type": "@n8n/n8n-nodes-langchain.modelSelector",
+      "typeVersion": 1,
+      "position": [1900, 920],
+      "parameters": {
+        "numberInputs": 3,
+        "rules": {
+          "rule": [
+            {
+              "modelIndex": 1,
+              "conditions": {
+                "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2},
+                "conditions": [
+                  {"id": "pm-1", "leftValue": "={{ $('1-4 Collect (no model)').first().json.model_choice }}", "rightValue": "claude", "operator": {"type": "string", "operation": "equals"}}
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "modelIndex": 2,
+              "conditions": {
+                "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2},
+                "conditions": [
+                  {"id": "pm-2", "leftValue": "={{ $('1-4 Collect (no model)').first().json.model_choice }}", "rightValue": "qwen", "operator": {"type": "string", "operation": "equals"}}
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "modelIndex": 3,
+              "conditions": {
+                "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2},
+                "conditions": [
+                  {"id": "pm-3", "leftValue": "={{ $('1-4 Collect (no model)').first().json.model_choice }}", "rightValue": "mock", "operator": {"type": "string", "operation": "equals"}}
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "model-claude",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [1780, 1120],
+      "parameters": {
+        "model": {"__rl": true, "mode": "id", "value": "={{ $('1-4 Collect (no model)').first().json.model_id }}"},
+        "options": {"maxTokensToSample": 16000}
+      },
+      "credentials": {"anthropicApi": {"id": "mockclaude000001", "name": "Mock Claude (free test)"}}
+    },
+    {
+      "id": "model-qwen",
+      "name": "Local Qwen (LM Studio)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [2020, 1120],
+      "parameters": {
+        "model": {"__rl": true, "mode": "id", "value": "={{ $('1-4 Collect (no model)').first().json.model_id }}"},
+        "responsesApiEnabled": false,
+        "options": {"maxTokens": 16000}
+      },
+      "credentials": {"openAiApi": {"id": "lmstudiolocal001", "name": "LM Studio (local)"}}
+    },
+    {
+      "id": "model-mock",
+      "name": "Mock Claude (free tests)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [2260, 1120],
+      "parameters": {
+        "model": {"__rl": true, "mode": "id", "value": "={{ $('1-4 Collect (no model)').first().json.model_id }}"},
+        "options": {"maxTokensToSample": 16000}
+      },
+      "credentials": {"anthropicApi": {"id": "mockclaude000001", "name": "Mock Claude (free test)"}}
+    },
+    {
+      "id": "join-6-7",
+      "name": "Join inbox and rechecks",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [1900, 300],
+      "parameters": {"mode": "combine", "combineBy": "combineByPosition", "options": {}}
+    },
+    {
+      "id": "queue",
+      "name": "8 Queue (no model)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2120, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/queue",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ run_id: $('1-4 Collect (no model)').first().json.run_id, inbox_text: $json.text, recheck_text: $json.output }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "any-postings",
+      "name": "Anything to read?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2340, 300],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2},
+          "conditions": [
+            {"id": "ar-1", "leftValue": "={{ $json.postings.length }}", "rightValue": 0, "operator": {"type": "number", "operation": "gt"}}
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "split",
+      "name": "One item per posting",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [2560, 200],
+      "parameters": {"fieldToSplitOut": "postings", "include": "noOtherFields", "options": {}}
+    },
+    {
+      "id": "gates",
+      "name": "9 Gate check, one per posting",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [2780, 380],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "messages": {
+          "messageValues": [
+            {"type": "SystemMessagePromptTemplate", "message": "={{ $('8 Queue (no model)').first().json.triage_system }}"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "pair",
+      "name": "Pair each verdict with its posting",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [3060, 200],
+      "parameters": {"mode": "combine", "combineBy": "combineByPosition", "options": {}}
+    },
+    {
+      "id": "collect-verdicts",
+      "name": "Collect the verdicts",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [3280, 200],
+      "parameters": {"aggregate": "aggregateAllItemData", "destinationFieldName": "results", "options": {}}
+    },
+    {
+      "id": "route",
+      "name": "10 Route (no model)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3500, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/route",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ run_id: $('1-4 Collect (no model)').first().json.run_id, results: ($json.results || []).map(r => ({ job_id: r.job_id, text: r.text || '' })) }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "lead",
+      "name": "11 Sweep lead",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [3720, 300],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.synth_prompt }}",
+        "messages": {
+          "messageValues": [
+            {"type": "SystemMessagePromptTemplate", "message": "={{ $json.synth_system }}"}
+          ]
+        }
+      }
+    },
+    {
+      "id": "write",
+      "name": "12-13 Write the reports",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3980, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/report",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ run_id: $('1-4 Collect (no model)').first().json.run_id, approved: true, recs_text: $json.text }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "show-result",
+      "name": "Started from the form?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [4200, 300],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2},
+          "conditions": [
+            {"id": "sr-1", "leftValue": "={{ $json.auto_approve }}", "rightValue": "", "operator": {"type": "boolean", "operation": "false", "singleValue": true}}
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "test-reply",
+      "name": "Reply to the test run",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [4420, 420],
+      "parameters": {}
+    },
+    {
+      "id": "done",
+      "name": "Sweep done",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [4420, 200],
+      "webhookId": "d4f6b8c0-3e5a-4b7d-9f2c-4e6a8c0e2f44",
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "={{ $json.approved ? 'Sweep done' : 'Sweep done, model steps skipped' }}",
+        "completionMessage": "={{ ($json.approved ? $json.headline + '\\n\\nAct now, in this order:\\n' + $json.act_now.map((a, i) => (i + 1) + '. ' + a).join('\\n') : 'You declined the cost estimate, so only the no-model half ran.') + '\\n\\nReports, in the project folder:\\n' + $json.main_report + '\\n' + $json.bridge_report + '\\n\\nModel: ' + $json.model }}"
+      }
+    }
+  ],
+  "connections": {
+    "Start a sweep": {"main": [[{"node": "Sweep settings (form)", "type": "main", "index": 0}]]},
+    "Sweep settings (form)": {"main": [[{"node": "1-4 Collect (no model)", "type": "main", "index": 0}]]},
+    "Test run (webhook)": {"main": [[{"node": "Sweep settings (test run)", "type": "main", "index": 0}]]},
+    "Sweep settings (test run)": {"main": [[{"node": "1-4 Collect (no model)", "type": "main", "index": 0}]]},
+    "1-4 Collect (no model)": {"main": [[{"node": "Test run? Skip the question", "type": "main", "index": 0}]]},
+    "Test run? Skip the question": {"main": [
+      [{"node": "Auto-approved", "type": "main", "index": 0}],
+      [{"node": "5 Cost gate", "type": "main", "index": 0}]
+    ]},
+    "5 Cost gate": {"main": [[{"node": "Approval from the form", "type": "main", "index": 0}]]},
+    "Auto-approved": {"main": [[{"node": "Approved?", "type": "main", "index": 0}]]},
+    "Approval from the form": {"main": [[{"node": "Approved?", "type": "main", "index": 0}]]},
+    "Approved?": {"main": [
+      [{"node": "6 Read the inbox", "type": "main", "index": 0}, {"node": "7 Recheck agent", "type": "main", "index": 0}],
+      [{"node": "12-13 Write the no-model reports", "type": "main", "index": 0}]
+    ]},
+    "6 Read the inbox": {"main": [[{"node": "Join inbox and rechecks", "type": "main", "index": 0}]]},
+    "7 Recheck agent": {"main": [[{"node": "Join inbox and rechecks", "type": "main", "index": 1}]]},
+    "is_still_posted": {"ai_tool": [[{"node": "7 Recheck agent", "type": "ai_tool", "index": 0}]]},
+    "search_inbox": {"ai_tool": [[{"node": "7 Recheck agent", "type": "ai_tool", "index": 0}]]},
+    "Claude": {"ai_languageModel": [[{"node": "Pick the model", "type": "ai_languageModel", "index": 0}]]},
+    "Local Qwen (LM Studio)": {"ai_languageModel": [[{"node": "Pick the model", "type": "ai_languageModel", "index": 1}]]},
+    "Mock Claude (free tests)": {"ai_languageModel": [[{"node": "Pick the model", "type": "ai_languageModel", "index": 2}]]},
+    "Pick the model": {"ai_languageModel": [[
+      {"node": "6 Read the inbox", "type": "ai_languageModel", "index": 0},
+      {"node": "7 Recheck agent", "type": "ai_languageModel", "index": 0},
+      {"node": "9 Gate check, one per posting", "type": "ai_languageModel", "index": 0},
+      {"node": "11 Sweep lead", "type": "ai_languageModel", "index": 0}
+    ]]},
+    "Join inbox and rechecks": {"main": [[{"node": "8 Queue (no model)", "type": "main", "index": 0}]]},
+    "8 Queue (no model)": {"main": [[{"node": "Anything to read?", "type": "main", "index": 0}]]},
+    "Anything to read?": {"main": [
+      [{"node": "One item per posting", "type": "main", "index": 0}],
+      [{"node": "10 Route (no model)", "type": "main", "index": 0}]
+    ]},
+    "One item per posting": {"main": [[
+      {"node": "Pair each verdict with its posting", "type": "main", "index": 0},
+      {"node": "9 Gate check, one per posting", "type": "main", "index": 0}
+    ]]},
+    "9 Gate check, one per posting": {"main": [[{"node": "Pair each verdict with its posting", "type": "main", "index": 1}]]},
+    "Pair each verdict with its posting": {"main": [[{"node": "Collect the verdicts", "type": "main", "index": 0}]]},
+    "Collect the verdicts": {"main": [[{"node": "10 Route (no model)", "type": "main", "index": 0}]]},
+    "10 Route (no model)": {"main": [[{"node": "11 Sweep lead", "type": "main", "index": 0}]]},
+    "11 Sweep lead": {"main": [[{"node": "12-13 Write the reports", "type": "main", "index": 0}]]},
+    "12-13 Write the reports": {"main": [[{"node": "Started from the form?", "type": "main", "index": 0}]]},
+    "12-13 Write the no-model reports": {"main": [[{"node": "Started from the form?", "type": "main", "index": 0}]]},
+    "Started from the form?": {"main": [
+      [{"node": "Sweep done", "type": "main", "index": 0}],
+      [{"node": "Reply to the test run", "type": "main", "index": 0}]
+    ]}
+  }
+}
