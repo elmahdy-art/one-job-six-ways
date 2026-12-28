@@ -99,6 +99,8 @@ def counts_line(front: dict) -> str:
 
 
 def estimate_text(est: dict, choice: str, label: str) -> str:
+    if choice == "mock":
+        return "Test run with fictional data. The local mock reader answers all model calls. No paid API is needed."
     if choice == "qwen":
         return (f"{est['calls']} model calls on {label}. Free: the model runs on this computer "
                 f"(about {est['tokens_in']:,} tokens in and {est['tokens_out']:,} out).")
@@ -111,16 +113,22 @@ def estimate_text(est: dict, choice: str, label: str) -> str:
 def front(body: dict) -> dict:
     """Steps 1 to 4, no model: last sweep's state, crawl, title filter, diff by job id, buckets, inbox, Indeed.
     Also the cost estimate (step 5 asks you in n8n) and the two prompts the parallel model steps need."""
-    choice = "qwen" if str(body.get("model", "")).lower().startswith(("qwen", "local")) else "claude"
-    if body.get("test") and choice == "claude":
-        choice = "mock"   # test runs go to the "Mock Claude (free tests)" node: never your real key
+    # The webhook cannot choose a real reader or read live data, even with an older export.
+    automatic = body.get("auto_approve", False)
+    test = body.get("test", False)
+    if automatic is not False or test is not False or body.get("model") == "mock":
+        if not (automatic is True and test is True and body.get("live") is False and body.get("model") == "mock"):
+            raise ValueError("Automatic runs require the mock reader and fictional data. Import the current workflow or use the form.")
+        choice = "mock"
+    else:
+        choice = "qwen" if str(body.get("model", "")).lower().startswith(("qwen", "local")) else "claude"
     model_id, label = model_for(choice)
     run = {"id": uuid.uuid4().hex[:12], "choice": choice, "model_id": model_id, "label": label,
-           "test": bool(body.get("test")), "auto_approve": bool(body.get("auto_approve")), "mock_before": mock_calls()}
+           "test": test, "auto_approve": automatic, "mock_before": mock_calls()}
     use_output(run)
     run["front"] = pipeline.front_half(bool(body.get("live")), FRAMEWORK)
     run["estimate"] = pipeline.estimate_for(run["front"], model_id)
-    if choice == "qwen":
+    if choice in ("mock", "qwen"):
         run["estimate"] |= {"dollars": 0.0, "known_price": True}
     RUNS[run["id"]] = run
     LATEST.append(run["id"])
@@ -227,6 +235,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, out)
         except KeyError as e:
             self._send(404, {"error": str(e)})
+        except ValueError as e:
+            self._send(400, {"error": str(e)})
         except Exception as e:  # noqa: BLE001 - n8n shows this message on the failed node
             traceback.print_exc()
             self._send(500, {"error": f"{type(e).__name__}: {e}"})

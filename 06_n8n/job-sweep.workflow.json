@@ -102,9 +102,9 @@
       "parameters": {
         "assignments": {
           "assignments": [
-            {"id": "st-live", "name": "live", "type": "boolean", "value": "={{ $json.query.live === 'yes' }}"},
-            {"id": "st-model", "name": "model", "type": "string", "value": "={{ $json.query.model === 'qwen' ? 'qwen' : 'claude' }}"},
-            {"id": "st-test", "name": "test", "type": "boolean", "value": "={{ $json.query.test !== 'no' }}"},
+            {"id": "st-live", "name": "live", "type": "boolean", "value": false},
+            {"id": "st-model", "name": "model", "type": "string", "value": "mock"},
+            {"id": "st-test", "name": "test", "type": "boolean", "value": true},
             {"id": "st-auto", "name": "auto_approve", "type": "boolean", "value": true}
           ]
         },

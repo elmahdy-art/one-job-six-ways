@@ -35,7 +35,7 @@ uv pip install -r requirements.txt
 uv run tests/test_all.py
 ```
 
-The test starts a small fake Claude on your computer, runs the versions against it and checks every report against the [answer key](#the-answer-key). The n8n version has its own test, because it needs n8n running.
+The test starts a simulated reader on your computer and checks the reports against the [answer key](#the-answer-key). Run `uv run tests/test_n8n_consent.py` to check the exported workflow and approval rules offline. The [full n8n test](06_n8n/README.md#the-free-test) needs n8n running.
 
 There is also a web page over the LangGraph version:
 
@@ -76,7 +76,7 @@ You can read [the report it wrote](docs/sample-report.md), unedited. [`tests/sco
 | 2 | Read the job boards | code |
 | 3 | Filter by title, drop what was already seen, sort into buckets | code |
 | 4 | Read the mailbox and the Indeed cards | code |
-| 5 | Show the cost and wait for a yes | you |
+| 5 | Show the estimate and ask for approval in interactive runs | you |
 | 6 | Sort the mail: rejection, interview, job alert, receipt | model |
 | 7 | Check the jobs left open last time | model, with two tools |
 | 8 | Build the queue and drop duplicates | code |
@@ -140,11 +140,13 @@ Claude Opus 5.5 is stricter than older models about a few settings, and the fram
 
 ## Use it for your own search
 
+**Before adding a paid key**, check which run you are starting. The interactive Python commands and the n8n form ask for approval. The Python option `--yes` gives that approval in advance. The n8n test runs automatically with fictional data and the local mock reader. Keep paid credentials off the mock node. If you imported an older version, replace it with the [current workflow](06_n8n/README.md#run-it) before testing.
+
 1. Put your details in [`common/config.py`](common/config.py) and the companies you follow in [`common/sources.py`](common/sources.py).
 2. Copy `.env.example` to `.env` and add your API key.
 3. Run a version with `--live`, for example `uv run 02_langgraph/sweep_graph.py --live`.
 
-Every version stops and shows a cost estimate before it calls the model. With Claude Opus 5.5 the estimate for the invented data is $0.68 to $1.71 depending on the version, and it is meant to run high.
+For the invented postings, the estimate with Claude Opus 5.5 ranged from $0.68 to $1.71 depending on the version. The estimate is deliberately conservative.
 
 Live runs read the public job board APIs of Greenhouse, Lever, Ashby and Workable. LinkedIn's terms don't allow automated reading, so the project doesn't touch it. Mail and Indeed cards come from two JSON files you fill in yourself, `my_data/inbox.json` and `my_data/indeed.json`. One gap: in live runs, job alert mails are sorted but the jobs inside them aren't screened.
 

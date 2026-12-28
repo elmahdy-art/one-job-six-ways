@@ -1,8 +1,8 @@
 """Free test of the n8n version: run the workflow once through its test webhook (fixtures, auto-approved,
 Claude node on the mock credential) and check both reports against the README's answer key.
 
-Needs start-n8n.ps1 running (n8n, the step service and the mock). Costs nothing: test runs always go to
-the "Mock Claude (free tests)" node, whatever credential you put on the Claude node.
+Needs start-n8n.ps1 running (n8n, the step service and the mock). Import the current workflow first.
+The "Mock Claude (free tests)" node must keep its local mock credential.
 
     python 06_n8n\\test_n8n.py
 
@@ -20,7 +20,7 @@ from test_all import check  # noqa: E402  (the same answer-key check the other v
 
 N8N = os.getenv("JOBSEARCH_N8N_URL", "http://localhost:5678")  # where n8n is running
 CHECKS = {"n8n": f"{N8N}/healthz", "step service": "http://127.0.0.1:8765/health", "mock Claude": "http://127.0.0.1:8792/calls"}
-HOOK = f"{N8N}/webhook/job-sweep-test?test=yes"
+HOOK = f"{N8N}/webhook/job-sweep-test"
 
 
 def mock_totals() -> dict:

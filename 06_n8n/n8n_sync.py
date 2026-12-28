@@ -85,7 +85,19 @@ def push() -> None:
     cred_ids = ensure_credentials()
     live = find_workflow(wf["name"])
     live_nodes = {n["name"]: n for n in api("GET", f"/workflows/{live['id']}")["nodes"]} if live else {}
+    # Never carry a production credential over to the automatic test branch.
+    mock_node = "Mock Claude (free tests)"
+    mock_name = "Mock Claude (free test)"
+    mock_id = cred_ids.get(mock_name)
+    previous = live_nodes.get(mock_node, {}).get("credentials") or {}
+    if not mock_id or (previous and previous.get("anthropicApi", {}).get("id") != mock_id):
+        sys.exit("Check the local mock credential on the test node before syncing. The workflow was not published.")
+    if not any(n["name"] == mock_node for n in wf["nodes"]):
+        sys.exit("The test node is missing. Import the current workflow before syncing.")
     for node in wf["nodes"]:
+        if node["name"] == mock_node:
+            node["credentials"] = {"anthropicApi": {"id": mock_id, "name": mock_name}}
+            continue
         kept = live_nodes.get(node["name"], {}).get("credentials")
         if kept:
             node["credentials"] = kept          # your choice in n8n wins over the file
