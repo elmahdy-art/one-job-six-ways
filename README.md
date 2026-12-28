@@ -1,8 +1,10 @@
 # One job, six ways
 
-This is one job search agent, built six times so the tools can be compared on the same work. There is a version in [LangChain](01_langchain/sweep_chain.py), [LangGraph](02_langgraph/sweep_graph.py), [CrewAI](03_crewai/sweep_crew.py), [AutoGen](04_autogen/sweep_team.py) and [n8n](06_n8n/README.md), and one in [plain Python](00_no_model/sweep_no_model.py) that does every step that needs no AI.
+Five AI frameworks sorted the same nine job postings into the same lists. In one test with scripted replies, **CrewAI sent 64% more text to the model than LangChain**.
 
-It reads job postings and a mailbox, checks each posting against a candidate's rules, and writes a short list of what to apply to first. It never applies to anything itself.
+The sixth version uses plain Python. It shows how far a search can get before the first model call.
+
+**[Read the sample report](docs/sample-report.md)** · [See the answer key](#the-answer-key) · [View the app](docs/web-page.png)
 
 <p>
 <picture>
@@ -11,7 +13,13 @@ It reads job postings and a mailbox, checks each posting against a candidate's r
 </picture>
 </p>
 
-The prompts, rules and data are shared, so the framework is the only thing that changes. In the test all five AI versions sort every job the same way. CrewAI sends 64% more text than LangChain to get there, because it adds its own instructions and a longer copy of the output format to every task.
+LangChain sent 65,085 characters and CrewAI sent 106,526, both in 13 calls. CrewAI adds instructions and a longer copy of the output format to each task. The count measures text sent in this exercise. Cost, speed and the quality of a real model's judgment are separate questions.
+
+## The same search in six versions
+
+Each AI version reads job postings and a mailbox, checks each posting against a candidate's rules and writes a shortlist. The candidate decides where to apply. No version sends an application.
+
+[LangChain](01_langchain/sweep_chain.py) · [LangGraph](02_langgraph/sweep_graph.py) · [CrewAI](03_crewai/sweep_crew.py) · [AutoGen](04_autogen/sweep_team.py) · [n8n](06_n8n/README.md) · [Plain Python](00_no_model/sweep_no_model.py)
 
 The candidate, Sam Rivera, is invented, and so are the employers and Sam's rules: publication and brand work, in or near DC or remote, full time from $80,000 a year, little travel, and no clearance check to wait for.
 
@@ -140,6 +148,10 @@ Every version stops and shows a cost estimate before it calls the model. With Cl
 
 Live runs read the public job board APIs of Greenhouse, Lever, Ashby and Workable. LinkedIn's terms don't allow automated reading, so the project doesn't touch it. Mail and Indeed cards come from two JSON files you fill in yourself, `my_data/inbox.json` and `my_data/indeed.json`. One gap: in live runs, job alert mails are sorted but the jobs inside them aren't screened.
 
-## Who made it
+## My role
 
-I'm Mohamed Elmahdy, a graphic designer in Washington DC. Claude Code wrote most of the code. I decided what to build and checked the results. My design work is at [elmahdy.art](https://elmahdy.art).
+I'm [Mohamed Elmahdy](https://elmahdy.art), a graphic designer in Washington, DC. I used a search for publication and brand design work to compare the frameworks. I checked the shortlists against an answer key. A separate script checks whether each quote appears in the posting. Claude Code wrote most of the code. Codex reran the scripted Python tests and helped present the results.
+
+## License
+
+The [MIT License](LICENSE) covers the code in this repository. It excludes fonts and artwork, including illustrations, screenshots and graphics. Third party materials retain their own licenses.
