@@ -152,7 +152,7 @@ Live runs read the public job board APIs of Greenhouse, Lever, Ashby and Workabl
 
 ## My role
 
-I'm [Mohamed Elmahdy](https://elmahdy.art), a graphic designer in Washington, DC. I used a search for publication and brand design work to compare the frameworks. I checked the shortlists against an answer key. A separate script checks whether each quote appears in the posting. Claude Code wrote most of the code. Codex reran the scripted Python tests and helped present the results.
+I'm [Mohamed Elmahdy](https://elmahdy.art), a graphic designer in Washington, DC. I used a search for publication and brand design work to compare the frameworks. I checked the shortlists against an answer key. A separate script checks whether each quote appears in the posting. I set the rules and directed the work, with AI as my tool for the code.
 
 ## License
 
