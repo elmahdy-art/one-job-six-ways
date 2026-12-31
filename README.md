@@ -28,7 +28,7 @@ The candidate, Sam Rivera, is invented, and so are the employers and Sam's rules
 You need [uv](https://docs.astral.sh/uv/). There is no API key to set up and nothing to pay.
 
 ```
-git clone https://github.com/mAhDy505/one-job-six-ways
+git clone https://github.com/elmahdy-art/one-job-six-ways
 cd one-job-six-ways
 uv venv --python 3.13
 uv pip install -r requirements.txt
